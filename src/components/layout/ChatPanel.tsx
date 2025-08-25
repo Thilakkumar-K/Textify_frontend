@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { askQuestion, globalSearch } from "@/services/api";
+import { askQuestion, globalSearch, getDocuments, FileItem } from "@/services/api";
 
 interface ChatMessage {
   id: string;
@@ -37,7 +37,20 @@ export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanel
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [allDocuments, setAllDocuments] = useState<FileItem[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const fetchDocuments = async () => {
+      try {
+        const docs = await getDocuments();
+        setAllDocuments(docs);
+      } catch (error) {
+        console.error("Failed to fetch documents:", error);
+      }
+    };
+    fetchDocuments();
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -65,13 +78,9 @@ export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanel
       let content = "Sorry, I couldn't find an answer.";
       let citations: any[] = [];
 
-      if (selectedFileIds.length > 0) {
-        const apiResponse = await askQuestion(selectedFileIds[0], [inputValue]);
-        onGlobalSearchComplete([]); // Clear global search sources when asking a document-specific question
-        if (apiResponse && apiResponse.answers && apiResponse.answers.length > 0) {
-          content = apiResponse.answers.map((a: Answer) => a.answer).join('\n');
-        }
-      } else {
+      const isGlobalSearch = selectedFileIds.length === 0 || selectedFileIds.length === allDocuments.length;
+
+      if (isGlobalSearch) {
         const apiResponse = await globalSearch(inputValue);
         if (apiResponse && apiResponse.answer) {
           content = apiResponse.answer;
@@ -86,6 +95,12 @@ export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanel
           }
         } else {
           onGlobalSearchComplete([]); // Clear global search sources if no answer is returned
+        }
+      } else { // Specific files are selected, but not all
+        const apiResponse = await askQuestion(selectedFileIds[0], [inputValue]);
+        onGlobalSearchComplete([]); // Clear global search sources when asking a document-specific question
+        if (apiResponse && apiResponse.answers && apiResponse.answers.length > 0) {
+          content = apiResponse.answers.map((a: Answer) => a.answer).join('\n');
         }
       }
 
