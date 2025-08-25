@@ -1,4 +1,3 @@
-
 import { useState, useCallback, useEffect } from "react";
 import { FileText, FilePlus2, Upload, Calendar, File, Link, CheckSquare, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,18 +24,18 @@ export const SourcesPanel = ({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
 
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     try {
       const documents = await getDocuments();
       onFilesUpload(documents);
     } catch (error) {
       console.error("Failed to fetch documents:", error);
     }
-  };
+  }, [onFilesUpload]);
 
   useEffect(() => {
     fetchDocuments();
-  }, []);
+  }, [fetchDocuments]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -48,15 +47,7 @@ export const SourcesPanel = ({
     setIsDragOver(false);
   }, []);
 
-  const handleDrop = useCallback(async (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    
-    const droppedFiles = Array.from(e.dataTransfer.files);
-    await handleFileUpload(droppedFiles);
-  }, [files, onFilesUpload]);
-
-  const handleFileUpload = async (fileList: File[]) => {
+  const handleFileUpload = useCallback(async (fileList: File[]) => {
     setIsUploading(true);
     setUploadProgress(0);
     
@@ -86,7 +77,15 @@ export const SourcesPanel = ({
       setUploadProgress(0);
       console.error("Upload failed:", error);
     }
-  };
+  }, [fetchDocuments]);
+
+  const handleDrop = useCallback(async (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    
+    const droppedFiles = Array.from(e.dataTransfer.files);
+    await handleFileUpload(droppedFiles);
+  }, [handleFileUpload]);
 
   const handleLinkUpload = async (url: string) => {
     // This functionality is not yet implemented in the backend

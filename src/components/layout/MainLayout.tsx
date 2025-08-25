@@ -3,10 +3,18 @@ import { SourcesPanel } from "./SourcesPanel";
 import { ChatPanel } from "./ChatPanel";
 import { InsightsPanel } from "./InsightsPanel";
 import { Header } from "./Header";
+import { FileItem } from "@/services/api";
+
+interface Source {
+  file_name: string;
+  chunk_preview: string;
+  similarity_score: number;
+}
 
 export const MainLayout = () => {
   const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
-  const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<FileItem[]>([]);
+  const [globalSearchSources, setGlobalSearchSources] = useState<Source[]>([]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -25,12 +33,18 @@ export const MainLayout = () => {
 
         {/* Chat Panel - Center */}
         <div className="flex-1 flex flex-col min-w-0">
-          <ChatPanel selectedFileIds={selectedFileIds} />
+          <ChatPanel 
+            selectedFileIds={selectedFileIds}
+            onGlobalSearchComplete={setGlobalSearchSources}
+          />
         </div>
 
         {/* Insights Panel - Right Sidebar */}
         <div className="w-80 border-l border-border bg-card/50 backdrop-blur-sm">
-          <InsightsPanel selectedFileIds={selectedFileIds} />
+          <InsightsPanel 
+            selectedFileIds={selectedFileIds}
+            globalSearchSources={globalSearchSources}
+          />
         </div>
       </div>
     </div>

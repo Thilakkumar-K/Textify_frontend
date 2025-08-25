@@ -21,9 +21,19 @@ interface ChatMessage {
 
 interface ChatPanelProps {
   selectedFileIds: string[];
+  onGlobalSearchComplete: (sources: Source[]) => void;
 }
 
-export const ChatPanel = ({ selectedFileIds }: ChatPanelProps) => {
+interface Source {
+  chunk_preview: string;
+  file_name: string;
+}
+
+interface Answer {
+  answer: string;
+}
+
+export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanelProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -52,21 +62,38 @@ export const ChatPanel = ({ selectedFileIds }: ChatPanelProps) => {
     setIsLoading(true);
 
     try {
-      let aiResponse;
+      let content = "Sorry, I couldn't find an answer.";
+      let citations: any[] = [];
+
       if (selectedFileIds.length > 0) {
-        aiResponse = await askQuestion(selectedFileIds[0], [inputValue]);
+        const apiResponse = await askQuestion(selectedFileIds[0], [inputValue]);
+        onGlobalSearchComplete([]); // Clear global search sources when asking a document-specific question
+        if (apiResponse && apiResponse.answers && apiResponse.answers.length > 0) {
+          content = apiResponse.answers.map((a: Answer) => a.answer).join('\n');
+        }
       } else {
-        aiResponse = await globalSearch(inputValue);
+        const apiResponse = await globalSearch(inputValue);
+        if (apiResponse && apiResponse.answer) {
+          content = apiResponse.answer;
+          if (apiResponse.sources) {
+            citations = apiResponse.sources.map((source: Source) => ({
+              text: source.chunk_preview,
+              source: source.file_name,
+            }));
+            onGlobalSearchComplete(apiResponse.sources); // Set global search sources
+          } else {
+            onGlobalSearchComplete([]); // Clear global search sources if no sources are returned
+          }
+        } else {
+          onGlobalSearchComplete([]); // Clear global search sources if no answer is returned
+        }
       }
 
       const aiMessage: ChatMessage = {
         id: `msg-${Date.now()}-ai`,
         type: 'ai',
-        content: aiResponse.answer || (aiResponse.answers && aiResponse.answers.join('\n')) || "Sorry, I couldn't find an answer.",
-        citations: aiResponse.sources?.map((source: any) => ({
-          text: source.chunk_preview,
-          source: source.file_name,
-        })),
+        content,
+        citations,
         confidence: 'high', // The API doesn't provide confidence, so we'll just use high for now
         timestamp: new Date()
       };

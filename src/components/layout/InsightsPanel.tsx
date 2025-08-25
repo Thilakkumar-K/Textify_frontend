@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Lightbulb, Network, FileText, TrendingUp, Download, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,18 @@ import { searchDocument } from "@/services/api";
 
 interface InsightsPanelProps {
   selectedFileIds: string[];
+  globalSearchSources: Source[];
+}
+
+interface Source {
+  file_name: string;
+  chunk_preview: string;
+  similarity_score: number;
+}
+
+interface Chunk {
+  chunk_id: number;
+  text: string;
 }
 
 interface Highlight {
@@ -20,7 +31,7 @@ interface Highlight {
   page: number;
 }
 
-export const InsightsPanel = ({ selectedFileIds }: InsightsPanelProps) => {
+export const InsightsPanel = ({ selectedFileIds, globalSearchSources }: InsightsPanelProps) => {
   const [activeTab, setActiveTab] = useState("highlights");
   const [highlights, setHighlights] = useState<Highlight[]>([]);
 
@@ -29,7 +40,7 @@ export const InsightsPanel = ({ selectedFileIds }: InsightsPanelProps) => {
       if (selectedFileIds.length > 0) {
         try {
           const results = await searchDocument(selectedFileIds[0], "summary");
-          const newHighlights = results.chunks.map((chunk: any, index: number) => ({
+          const newHighlights = results.chunks.map((chunk: Chunk, index: number) => ({
             id: index,
             title: `Chunk ${chunk.chunk_id}`,
             content: chunk.text,
@@ -73,27 +84,28 @@ export const InsightsPanel = ({ selectedFileIds }: InsightsPanelProps) => {
 
       {/* Content */}
       <div className="flex-1 overflow-hidden">
-        {selectedFileIds.length === 0 ? (
+        {selectedFileIds.length === 0 && globalSearchSources.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center p-6">
             <div className="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mb-4">
               <Eye className="w-8 h-8 text-accent-foreground" />
             </div>
-            <p className="text-sm text-muted-foreground mb-2">No documents selected</p>
+            <p className="text-sm text-muted-foreground mb-2">No documents selected or global search performed</p>
             <p className="text-xs text-muted-foreground/70">
-              Select documents from the Sources panel to see insights and analysis
+              Select documents from the Sources panel to see insights and analysis, or perform a global search
             </p>
           </div>
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
-            <TabsList className="grid w-full grid-cols-3 mx-4 mt-4">
+            <TabsList className="grid w-full grid-cols-4 mx-4 mt-4">
               <TabsTrigger value="highlights" className="text-xs">Highlights</TabsTrigger>
               <TabsTrigger value="mindmap" className="text-xs">Mind Map</TabsTrigger>
               <TabsTrigger value="reports" className="text-xs">Reports</TabsTrigger>
+              <TabsTrigger value="global-sources" className="text-xs">Global Sources</TabsTrigger>
             </TabsList>
 
             <div className="flex-1 overflow-hidden p-4">
               <TabsContent value="highlights" className="h-full overflow-y-auto space-y-4 mt-0">
-                {highlights.map((highlight) => (
+                {selectedFileIds.length > 0 && highlights.map((highlight) => (
                   <Card key={highlight.id} className="border-border/50 shadow-soft hover:shadow-medium transition-smooth">
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between">
@@ -118,6 +130,11 @@ export const InsightsPanel = ({ selectedFileIds }: InsightsPanelProps) => {
                     </CardContent>
                   </Card>
                 ))}
+                {selectedFileIds.length === 0 && (
+                  <div className="flex flex-col items-center justify-center h-full text-center p-6">
+                    <p className="text-sm text-muted-foreground mb-2">Select a document to see highlights</p>
+                  </div>
+                )}
               </TabsContent>
 
               <TabsContent value="mindmap" className="h-full overflow-y-auto space-y-4 mt-0">
@@ -156,6 +173,35 @@ export const InsightsPanel = ({ selectedFileIds }: InsightsPanelProps) => {
                     </Button>
                   </CardContent>
                 </Card>
+              </TabsContent>
+
+              <TabsContent value="global-sources" className="h-full overflow-y-auto space-y-4 mt-0">
+                {globalSearchSources.length > 0 ? (
+                  globalSearchSources.map((source, index) => (
+                    <Card key={index} className="border-border/50 shadow-soft hover:shadow-medium transition-smooth">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-medium text-foreground">
+                          {source.file_name}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                          {source.chunk_preview}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">Similarity: {(source.similarity_score * 100).toFixed(2)}%</span>
+                          <Button variant="ghost" size="sm" className="text-xs h-6 px-2">
+                            View Document
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full text-center p-6">
+                    <p className="text-sm text-muted-foreground mb-2">Perform a global search to see sources</p>
+                  </div>
+                )}
               </TabsContent>
             </div>
           </Tabs>
