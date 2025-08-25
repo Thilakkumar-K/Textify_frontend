@@ -1,10 +1,12 @@
 import { useState, useCallback, useEffect } from "react";
 import { FileText, FilePlus2, Upload, Calendar, File, Link, CheckSquare, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { LinkUploadModal } from "./LinkUploadModal";
 import { getDocuments, uploadDocument, FileItem } from "@/services/api";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface SourcesPanelProps {
   files: FileItem[];
@@ -23,13 +25,17 @@ export const SourcesPanel = ({
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchDocuments = useCallback(async () => {
+    setIsLoading(true);
     try {
       const documents = await getDocuments();
       onFilesUpload(documents);
     } catch (error) {
       console.error("Failed to fetch documents:", error);
+    } finally {
+      setIsLoading(false);
     }
   }, [onFilesUpload]);
 
@@ -247,7 +253,14 @@ export const SourcesPanel = ({
 
       {/* Files List */}
       <div className="flex-1 overflow-y-auto p-3">
-        {files.length === 0 ? (
+        {isLoading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        ) : files.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-8">
             <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4 animate-pulse">
               <FileText className="w-8 h-8 text-muted-foreground" />
@@ -262,8 +275,9 @@ export const SourcesPanel = ({
             {files.map((file) => (
               <div
                 key={file.document_id}
+                onClick={() => handleFileToggle(file.document_id)}
                 className={cn(
-                  "w-full p-3 rounded-lg transition-smooth border hover:bg-accent/50",
+                  "w-full p-3 rounded-lg transition-smooth border hover:bg-accent/50 hover:shadow-xl hover:-translate-y-1",
                   selectedFileIds.includes(file.document_id)
                     ? "bg-primary/10 border-primary/30 shadow-soft"
                     : "bg-card border-border/30"
@@ -272,7 +286,6 @@ export const SourcesPanel = ({
                 <div className="flex items-start gap-3">
                   <Checkbox
                     checked={selectedFileIds.includes(file.document_id)}
-                    onCheckedChange={() => handleFileToggle(file.document_id)}
                     className="mt-0.5"
                   />
                   {getFileIcon(file.file_name)}

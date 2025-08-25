@@ -96,10 +96,8 @@ export const InsightsPanel = ({ selectedFileIds, globalSearchSources }: Insights
           </div>
         ) : (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
-            <TabsList className="grid w-full grid-cols-4 mx-4 mt-4">
+            <TabsList className="grid w-full grid-cols-2 mt-4">
               <TabsTrigger value="highlights" className="text-xs">Highlights</TabsTrigger>
-              <TabsTrigger value="mindmap" className="text-xs">Mind Map</TabsTrigger>
-              <TabsTrigger value="reports" className="text-xs">Reports</TabsTrigger>
               <TabsTrigger value="global-sources" className="text-xs">Global Sources</TabsTrigger>
             </TabsList>
 
@@ -137,43 +135,9 @@ export const InsightsPanel = ({ selectedFileIds, globalSearchSources }: Insights
                 )}
               </TabsContent>
 
-              <TabsContent value="mindmap" className="h-full overflow-y-auto space-y-4 mt-0">
-                <Card className="border-border/50 shadow-soft">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-center h-32 bg-muted/30 rounded-lg border-2 border-dashed border-border">
-                      <div className="text-center">
-                        <Network className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                        <p className="text-sm text-muted-foreground">Interactive mind map</p>
-                        <p className="text-xs text-muted-foreground/70">Coming soon</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+              
 
-              <TabsContent value="reports" className="h-full overflow-y-auto space-y-4 mt-0">
-                <Card className="border-border/50 shadow-soft">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-primary" />
-                      Export Options
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <Button className="w-full justify-start h-auto p-4 bg-card border border-border/50 hover:bg-accent/50 text-foreground transition-smooth">
-                      <div className="flex items-start gap-3">
-                        <Download className="w-5 h-5 text-primary mt-0.5" />
-                        <div className="text-left">
-                          <p className="text-sm font-medium">Document Summary</p>
-                          <p className="text-xs text-muted-foreground">
-                            Complete analysis with key insights and highlights
-                          </p>
-                        </div>
-                      </div>
-                    </Button>
-                  </CardContent>
-                </Card>
-              </TabsContent>
+              
 
               <TabsContent value="global-sources" className="h-full overflow-y-auto space-y-4 mt-0">
                 {globalSearchSources.length > 0 ? (
