@@ -213,7 +213,7 @@ export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanel
                   )}
                   
                   <div className="mt-2">
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-white">
                       {message.timestamp.toLocaleTimeString()}
                     </p>
                   </div>

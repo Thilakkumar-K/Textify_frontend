@@ -59,7 +59,7 @@ export const InsightsPanel = ({ selectedFileIds, globalSearchSources }: Insights
 
   const getConfidenceColor = (confidence: string) => {
     switch (confidence) {
-      case 'high': return 'text-confidence-high';
+      case 'high': return 'text-white';
       case 'medium': return 'text-confidence-medium';
       case 'low': return 'text-confidence-low';
       default: return 'text-muted-foreground';
