@@ -25,23 +25,7 @@ export const SourcesPanel = ({
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchDocuments = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const documents = await getDocuments();
-      onFilesUpload(documents);
-    } catch (error) {
-      console.error("Failed to fetch documents:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [onFilesUpload]);
-
-  useEffect(() => {
-    fetchDocuments();
-  }, [fetchDocuments]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -73,8 +57,13 @@ export const SourcesPanel = ({
       
       setUploadProgress(100);
       
-      setTimeout(() => {
-        fetchDocuments();
+      setTimeout(async () => {
+        try {
+          const documents = await getDocuments();
+          onFilesUpload(documents);
+        } catch (error) {
+          console.error("Failed to fetch documents:", error);
+        }
         setIsUploading(false);
         setUploadProgress(0);
       }, 500);
@@ -83,7 +72,7 @@ export const SourcesPanel = ({
       setUploadProgress(0);
       console.error("Upload failed:", error);
     }
-  }, [fetchDocuments]);
+  }, [onFilesUpload]);
 
   const handleDrop = useCallback(async (e: React.DragEvent) => {
     e.preventDefault();

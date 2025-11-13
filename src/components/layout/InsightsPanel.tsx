@@ -1,11 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Lightbulb, Network, FileText, TrendingUp, Download, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { searchDocument } from "@/services/api";
 
 interface InsightsPanelProps {
   selectedFileIds: string[];
@@ -18,53 +17,8 @@ interface Source {
   similarity_score: number;
 }
 
-interface Chunk {
-  chunk_id: number;
-  text: string;
-}
-
-interface Highlight {
-  id: number;
-  title: string;
-  content: string;
-  confidence: string;
-  page: number;
-}
-
 export const InsightsPanel = ({ selectedFileIds, globalSearchSources }: InsightsPanelProps) => {
   const [activeTab, setActiveTab] = useState("highlights");
-  const [highlights, setHighlights] = useState<Highlight[]>([]);
-
-  useEffect(() => {
-    const fetchInsights = async () => {
-      if (selectedFileIds.length > 0) {
-        try {
-          const results = await searchDocument(selectedFileIds[0], "summary");
-          const newHighlights = results.chunks.map((chunk: Chunk, index: number) => ({
-            id: index,
-            title: `Chunk ${chunk.chunk_id}`,
-            content: chunk.text,
-            confidence: "high", // The API doesn't provide confidence
-            page: 0 // The API doesn't provide page number
-          }));
-          setHighlights(newHighlights);
-        } catch (error) {
-          console.error("Failed to fetch insights:", error);
-        }
-      }
-    };
-
-    fetchInsights();
-  }, [selectedFileIds]);
-
-  const getConfidenceColor = (confidence: string) => {
-    switch (confidence) {
-      case 'high': return 'text-white';
-      case 'medium': return 'text-confidence-medium';
-      case 'low': return 'text-confidence-low';
-      default: return 'text-muted-foreground';
-    }
-  };
 
   return (
     <div className="flex flex-col h-full">
@@ -103,36 +57,12 @@ export const InsightsPanel = ({ selectedFileIds, globalSearchSources }: Insights
 
             <div className="flex-1 overflow-hidden p-4">
               <TabsContent value="highlights" className="h-full overflow-y-auto space-y-4 mt-0">
-                {selectedFileIds.length > 0 && highlights.map((highlight) => (
-                  <Card key={highlight.id} className="border-border/50 shadow-soft hover:shadow-medium transition-smooth">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-start justify-between">
-                        <CardTitle className="text-sm font-medium text-foreground">
-                          {highlight.title}
-                        </CardTitle>
-                        <Badge className={cn("text-xs", getConfidenceColor(highlight.confidence))}>
-                          {highlight.confidence}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                        {highlight.content}
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">Page {highlight.page}</span>
-                        <Button variant="ghost" size="sm" className="text-xs h-6 px-2">
-                          View Source
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-                {selectedFileIds.length === 0 && (
-                  <div className="flex flex-col items-center justify-center h-full text-center p-6">
-                    <p className="text-sm text-muted-foreground mb-2">Select a document to see highlights</p>
-                  </div>
-                )}
+                <div className="flex flex-col items-center justify-center h-full text-center p-6">
+                  <p className="text-sm text-muted-foreground mb-2">Highlights feature is currently unavailable.</p>
+                  <p className="text-xs text-muted-foreground/70">
+                    Please select a document and ask a question in the chat to get insights.
+                  </p>
+                </div>
               </TabsContent>
 
               

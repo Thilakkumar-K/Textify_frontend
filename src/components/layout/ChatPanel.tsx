@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { askQuestion, globalSearch, getDocuments, FileItem } from "@/services/api";
+import { askQuestion, globalSearch, FileItem } from "@/services/api";
 
 interface ChatMessage {
   id: string;
@@ -20,6 +20,7 @@ interface ChatMessage {
 }
 
 interface ChatPanelProps {
+  documents: FileItem[];
   selectedFileIds: string[];
   onGlobalSearchComplete: (sources: Source[]) => void;
 }
@@ -29,28 +30,13 @@ interface Source {
   file_name: string;
 }
 
-interface Answer {
-  answer: string;
-}
 
-export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanelProps) => {
+
+export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete }: ChatPanelProps) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [allDocuments, setAllDocuments] = useState<FileItem[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const fetchDocuments = async () => {
-      try {
-        const docs = await getDocuments();
-        setAllDocuments(docs);
-      } catch (error) {
-        console.error("Failed to fetch documents:", error);
-      }
-    };
-    fetchDocuments();
-  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -76,31 +62,37 @@ export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanel
 
     try {
       let content = "Sorry, I couldn't find an answer.";
-      let citations: any[] = [];
+      let citations: ChatMessage['citations'] = [];
+      let confidence: ChatMessage['confidence'] = 'high';
 
-      const isGlobalSearch = selectedFileIds.length === 0 || selectedFileIds.length === allDocuments.length;
+      const isGlobalSearch = selectedFileIds.length === 0 || selectedFileIds.length === documents.length;
 
       if (isGlobalSearch) {
         const apiResponse = await globalSearch(inputValue);
         if (apiResponse && apiResponse.answer) {
           content = apiResponse.answer;
           if (apiResponse.sources) {
-            citations = apiResponse.sources.map((source: Source) => ({
+            citations = apiResponse.sources.map(source => ({
               text: source.chunk_preview,
               source: source.file_name,
             }));
-            onGlobalSearchComplete(apiResponse.sources); // Set global search sources
+            onGlobalSearchComplete(apiResponse.sources);
           } else {
-            onGlobalSearchComplete([]); // Clear global search sources if no sources are returned
+            onGlobalSearchComplete([]);
           }
         } else {
-          onGlobalSearchComplete([]); // Clear global search sources if no answer is returned
+          onGlobalSearchComplete([]);
         }
-      } else { // Specific files are selected, but not all
+      } else {
         const apiResponse = await askQuestion(selectedFileIds[0], [inputValue]);
-        onGlobalSearchComplete([]); // Clear global search sources when asking a document-specific question
+        onGlobalSearchComplete([]);
         if (apiResponse && apiResponse.answers && apiResponse.answers.length > 0) {
-          content = apiResponse.answers.map((a: Answer) => a.answer).join('\n');
+          content = apiResponse.answers[0].answer;
+          confidence = apiResponse.answers[0].confidence >= 0.7 ? 'high' : apiResponse.answers[0].confidence >= 0.4 ? 'medium' : 'low';
+          citations = apiResponse.answers[0].sources.map(source => ({
+            text: source.chunk_preview,
+            source: source.document_id,
+          }));
         }
       }
 
@@ -109,7 +101,7 @@ export const ChatPanel = ({ selectedFileIds, onGlobalSearchComplete }: ChatPanel
         type: 'ai',
         content,
         citations,
-        confidence: 'high', // The API doesn't provide confidence, so we'll just use high for now
+        confidence,
         timestamp: new Date()
       };
       
