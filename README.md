@@ -1,73 +1,82 @@
-# Welcome to your Lovable project
+# Textify
 
-## Project info
+AI-powered intelligent document Q&A agent. Upload PDFs, Word docs, and emails to get instant answers with citations and confidence scores.
 
-**URL**: https://lovable.dev/projects/66dd6cce-e9ca-4f1d-80e8-7403ce076864
+## Technologies Used
 
-## How can I edit this code?
+- **Framework:** React
+- **Build Tool:** Vite
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **UI Components:** shadcn-ui
+- **Routing:** React Router
+- **State Management:** React Query
 
-There are several ways of editing your application.
+## Getting Started
 
-**Use Lovable**
+To get a local copy up and running, follow these simple steps.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/66dd6cce-e9ca-4f1d-80e8-7403ce076864) and start prompting.
+### Prerequisites
 
-Changes made via Lovable will be committed automatically to this repo.
+- Node.js (v18.x or later)
+- npm
 
-**Use your preferred IDE**
+### Installation
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+1.  Clone the repo
+    ```sh
+    git clone https://github.com/your_username_/your_repository_name.git
+    ```
+2.  Install NPM packages
+    ```sh
+    npm install
+    ```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### Running the Application
 
-Follow these steps:
+To run the app in the development mode, use:
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Open [http://localhost:8080](http://localhost:8080) to view it in the browser. The page will reload if you make edits.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Available Scripts
 
-**Use GitHub Codespaces**
+In the project directory, you can run:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+-   `npm run dev`: Runs the app in the development mode.
+-   `npm run build`: Builds the app for production to the `dist` folder.
+-   `npm run lint`: Lints the code using ESLint.
+-   `npm run preview`: Serves the production build locally.
 
-## What technologies are used for this project?
+## Folder Structure
 
-This project is built with:
+```
+.
+├── public/
+├── src/
+│   ├── components/
+│   │   ├── layout/
+│   │   └── ui/
+│   ├── hooks/
+│   ├── lib/
+│   ├── pages/
+│   └── services/
+├── .gitignore
+├── index.html
+├── package.json
+├── README.md
+└── vite.config.ts
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/66dd6cce-e9ca-4f1d-80e8-7403ce076864) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+-   **`public/`**: Contains static assets like images and fonts.
+-   **`src/`**: Contains the main source code of the application.
+    -   **`components/`**: Contains reusable UI components.
+        -   **`layout/`**: Components that define the structure of the pages.
+        -   **`ui/`**: Generic UI components from shadcn-ui.
+    -   **`hooks/`**: Custom React hooks.
+    -   **`lib/`**: Utility functions.
+    -   **`pages/`**: Components that represent the pages of the application.
+    -   **`services/`**: Code for interacting with external APIs.
