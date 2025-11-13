@@ -10,7 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 
-export const Header = () => {
+interface HeaderProps {
+  onNewChat: () => void;
+}
+
+export const Header = ({ onNewChat }: HeaderProps) => {
   return (
     <header className="h-16 bg-card/80 backdrop-blur-md border-b border-border/50 flex items-center justify-between px-6 shadow-soft">
       <div className="flex items-center gap-3">
@@ -32,7 +36,7 @@ export const Header = () => {
           <FileText className="w-4 h-4" />
           <span>Ready to analyze your documents</span>
         </div>
-        <Button variant="ghost" size="sm" className="gap-1">
+        <Button variant="ghost" size="sm" className="gap-1" onClick={onNewChat}>
           <Plus className="w-4 h-4" />
           New Chat
         </Button>

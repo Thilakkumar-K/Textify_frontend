@@ -25,6 +25,8 @@ interface ChatPanelProps {
   documents: FileItem[];
   selectedFileIds: string[];
   onGlobalSearchComplete: (sources: Source[]) => void;
+  messages: ChatMessage[];
+  setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
 }
 
 interface Source {
@@ -34,8 +36,7 @@ interface Source {
 
 
 
-export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete }: ChatPanelProps) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, messages, setMessages }: ChatPanelProps) => {
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);

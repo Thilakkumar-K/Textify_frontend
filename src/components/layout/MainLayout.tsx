@@ -11,10 +11,24 @@ interface Source {
   similarity_score: number;
 }
 
+interface ChatMessage {
+  id: string;
+  type: 'user' | 'ai';
+  content: string;
+  citations?: Array<{
+    text: string;
+    source: string;
+    page?: number;
+  }>;
+  confidence?: 'high' | 'medium' | 'low';
+  timestamp: Date;
+}
+
 export const MainLayout = () => {
   const [selectedFileIds, setSelectedFileIds] = useState<string[]>([]);
   const [documents, setDocuments] = useState<FileItem[]>([]);
   const [globalSearchSources, setGlobalSearchSources] = useState<Source[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   useEffect(() => {
     const fetchDocuments = async () => {
@@ -28,9 +42,14 @@ export const MainLayout = () => {
     fetchDocuments();
   }, []);
 
+  const handleNewChat = () => {
+    setMessages([]);
+    setGlobalSearchSources([]); // Clear global search sources as well for a new chat
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      <Header onNewChat={handleNewChat} />
       
       <div className="flex h-[calc(100vh-4rem)]">
         {/* Sources Panel - Left Sidebar */}
@@ -49,6 +68,8 @@ export const MainLayout = () => {
             documents={documents}
             selectedFileIds={selectedFileIds}
             onGlobalSearchComplete={setGlobalSearchSources}
+            messages={messages}
+            setMessages={setMessages}
           />
         </div>
 
