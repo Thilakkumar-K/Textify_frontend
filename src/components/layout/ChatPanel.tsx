@@ -39,14 +39,34 @@ interface Source {
 export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, messages, setMessages }: ChatPanelProps) => {
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const messagesAreaRef = useRef<HTMLDivElement>(null);
+  const prevScrollHeightRef = useRef<number>(0);
 
   useEffect(() => {
-    scrollToBottom();
+    const messagesArea = messagesAreaRef.current;
+    if (!messagesArea) return;
+
+    const isAtBottom = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight < 100;
+    const isNewMessageFromAI = messages.length > 0 && messages[messages.length - 1].type === 'ai';
+
+    if (isNewMessageFromAI) {
+      if (isAtBottom) {
+        // If user is near the bottom, scroll to the bottom
+        messagesArea.scrollTo({ top: messagesArea.scrollHeight, behavior: 'smooth' });
+      } else {
+        // If user is scrolled up, find the last user message and scroll to it
+        const userMessages = messagesArea.querySelectorAll('[data-message-type="user"]');
+        const lastUserMessage = userMessages[userMessages.length - 1];
+        if (lastUserMessage) {
+          lastUserMessage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    } else {
+      // If it's a user message, always scroll to the bottom
+      messagesArea.scrollTo({ top: messagesArea.scrollHeight, behavior: 'smooth' });
+    }
+
+    prevScrollHeightRef.current = messagesArea.scrollHeight;
   }, [messages]);
 
   const handleSendMessage = async () => {
@@ -151,7 +171,7 @@ export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, 
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div ref={messagesAreaRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-20 h-20 rounded-full gradient-primary flex items-center justify-center mb-6 shadow-glow animate-pulse">
@@ -170,6 +190,7 @@ export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, 
             {messages.map((message) => (
               <div
                 key={message.id}
+                data-message-type={message.type}
                 className={cn(
                   "flex gap-3 animate-fade-in",
                   message.type === 'user' ? "justify-end" : "justify-start"
@@ -260,7 +281,6 @@ export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, 
             )}
           </>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Input Area */}
