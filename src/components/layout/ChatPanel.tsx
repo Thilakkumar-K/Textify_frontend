@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { askQuestion, globalSearch, FileItem } from "@/services/api";
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface ChatMessage {
   id: string;
@@ -186,7 +188,11 @@ export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete }
                       : "bg-card border border-border/50 shadow-soft"
                   )}
                 >
-                  <p className="text-sm leading-relaxed">{message.content}</p>
+                  <div className="prose dark:prose-invert">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {message.content}
+                    </ReactMarkdown>
+                  </div>
                   
                   {message.citations && (
                     <div className="mt-3 space-y-2">
