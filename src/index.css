@@ -94,7 +94,7 @@ All colors MUST be HSL.
     --popover-foreground: 250 100% 95%;
 
     --primary: 258 90% 75%;
-    --primary-foreground: 225 15% 8%;
+    --primary-foreground: 0 0% 100%;
     --primary-glow: 258 100% 85%;
 
     --secondary: 225 15% 15%;
