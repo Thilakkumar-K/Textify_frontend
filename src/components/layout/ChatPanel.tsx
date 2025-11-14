@@ -210,7 +210,7 @@ export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, 
                       : "bg-card border border-border/50 shadow-soft"
                   )}
                 >
-                  <div className="prose dark:prose-invert">
+                  <div className={cn("prose", message.type === 'user' ? "text-white" : "")}>
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {message.content}
                     </ReactMarkdown>
