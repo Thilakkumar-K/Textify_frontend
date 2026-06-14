@@ -1,5 +1,6 @@
+import type { Config } from "tailwindcss";
 import typography from '@tailwindcss/typography';
-
+import tailwindcssAnimate from 'tailwindcss-animate';
 export default {
 	darkMode: ["class"],
 	content: [
@@ -18,6 +19,9 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['Inter', 'sans-serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -102,5 +106,5 @@ export default {
 			}
 		}
 	},
-	plugins: [import("tailwindcss-animate"), typography],
+	plugins: [tailwindcssAnimate, typography],
 } satisfies Config;

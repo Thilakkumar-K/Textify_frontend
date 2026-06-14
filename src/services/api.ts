@@ -1,5 +1,5 @@
-const API_BASE_URL = 'http://localhost:8000';
-const API_TOKEN = '5b6105937b7cc769e46557d6241353e800d99cb57def59fd962d1d6ea8fcf736';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_TOKEN = import.meta.env.VITE_API_TOKEN || '5b6105937b7cc769e46557d6241353e800d99cb57def59fd962d1d6ea8fcf736';
 
 export interface FileItem {
   document_id: string;

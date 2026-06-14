@@ -210,7 +210,20 @@ export const ChatPanel = ({ documents, selectedFileIds, onGlobalSearchComplete, 
                       : "bg-card border border-border/50 shadow-soft"
                   )}
                 >
-                  <div className={cn("prose", message.type === 'user' ? "text-white" : "")}>
+                  <div className={cn(
+                    "prose prose-sm md:prose-base max-w-none break-words",
+                    "prose-headings:font-semibold prose-headings:text-foreground prose-headings:mt-4 prose-headings:mb-2",
+                    "prose-p:leading-relaxed prose-p:text-foreground/90 prose-p:mb-3",
+                    "prose-a:text-primary hover:prose-a:text-primary/80 prose-a:no-underline prose-a:font-medium",
+                    "prose-strong:text-foreground prose-strong:font-semibold",
+                    "prose-code:text-primary prose-code:bg-primary/10 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:before:content-none prose-code:after:content-none",
+                    "prose-pre:bg-muted prose-pre:text-foreground prose-pre:border prose-pre:border-border prose-pre:rounded-lg",
+                    "prose-ul:list-disc prose-ol:list-decimal prose-li:text-foreground/90 prose-li:marker:text-primary/70",
+                    "prose-blockquote:border-l-primary prose-blockquote:bg-primary/5 prose-blockquote:py-1 prose-blockquote:px-4 prose-blockquote:rounded-r-lg prose-blockquote:not-italic prose-blockquote:text-foreground/80",
+                    message.type === 'user' 
+                      ? "text-white prose-p:text-white prose-strong:text-white prose-headings:text-white prose-code:text-white prose-code:bg-white/20 prose-li:text-white prose-ul:marker:text-white/70" 
+                      : ""
+                  )}>
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {message.content}
                     </ReactMarkdown>
